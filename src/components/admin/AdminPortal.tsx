@@ -273,6 +273,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ onBackToStore }) => {
 
           {activeTab === 'adicionar' && (
             <AdminAddProductView
+              categories={categories}
               productToEdit={productToEdit}
               onSaveSuccess={handleSaveProductSuccess}
               onCancel={() => {

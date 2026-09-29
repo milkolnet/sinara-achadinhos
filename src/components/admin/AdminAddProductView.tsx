@@ -16,16 +16,16 @@ import {
   HelpCircle,
   Layers,
 } from 'lucide-react';
-import { Product, PlatformId, TagBadge } from '../../types';
+import { Product, PlatformId, TagBadge, CategoryItem } from '../../types';
 import { api } from '../../services/api';
 import {
   PLATFORMS_CONFIG,
-  CATEGORIES_CONFIG,
   BADGES_CONFIG,
   formatBRL,
 } from '../../utils/platformHelper';
 
 interface AdminAddProductViewProps {
+  categories: CategoryItem[];
   productToEdit?: Product | null;
   onSaveSuccess: (savedProduct: Product) => void;
   onCancel: () => void;
@@ -44,6 +44,7 @@ const AVAILABLE_BADGES: { id: TagBadge; label: string; emoji: string }[] = [
 ];
 
 export const AdminAddProductView: React.FC<AdminAddProductViewProps> = ({
+  categories,
   productToEdit,
   onSaveSuccess,
   onCancel,
@@ -72,7 +73,7 @@ export const AdminAddProductView: React.FC<AdminAddProductViewProps> = ({
     productToEdit?.galleryImages?.join('\n') || ''
   );
   const [platform, setPlatform] = useState<PlatformId>(productToEdit?.platform || 'mercadolivre');
-  const [category, setCategory] = useState<string>(productToEdit?.category || 'casa');
+  const [category, setCategory] = useState<string>(productToEdit?.category || '');
   const [subcategory, setSubcategory] = useState(productToEdit?.subcategory || '');
   const [couponCode, setCouponCode] = useState(productToEdit?.couponCode || '');
   const [couponDiscount, setCouponDiscount] = useState(productToEdit?.couponDiscount || '');
@@ -156,6 +157,11 @@ export const AdminAddProductView: React.FC<AdminAddProductViewProps> = ({
     }
     if (numPrice <= 0) {
       setFormError('Informe um preço atual válido maior que zero.');
+      return;
+    }
+
+    if (!category || category === 'todos') {
+      setFormError('Selecione uma categoria para o produto.');
       return;
     }
 
@@ -370,10 +376,15 @@ export const AdminAddProductView: React.FC<AdminAddProductViewProps> = ({
                 </label>
                 <select
                   value={category}
+                  required
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full px-3.5 py-2.5 bg-[#FFF8FA] rounded-xl border border-[#FFE4E6] focus:border-[#FF3B7F] outline-hidden text-xs font-semibold text-[#2D1B22]"
                 >
-                  {CATEGORIES_CONFIG.filter((c) => c.id !== 'todos').map((c) => (
+                  <option value="" disabled>Selecione uma categoria</option>
+                  {category && category !== 'todos' && !categories.some((c) => c.id === category) && (
+                    <option value={category}>{category} (categoria indisponível)</option>
+                  )}
+                  {categories.filter((c) => c.id !== 'todos').map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.emoji} {c.name}
                     </option>
