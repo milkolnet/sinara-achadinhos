@@ -27,7 +27,7 @@ import { ShareModal } from './components/ShareModal';
 import { AdminManageModal } from './components/AdminManageModal';
 import { VipCommunityModal } from './components/VipCommunityModal';
 import { ToastNotification } from './components/ToastNotification';
-import { PLATFORMS_CONFIG } from './utils/platformHelper';
+import { PLATFORMS_CONFIG, calculateDiscount } from './utils/platformHelper';
 import { AdminPortal } from './components/admin/AdminPortal';
 import { api } from './services/api';
 
@@ -279,7 +279,7 @@ export default function App() {
       })
       .sort((a, b) => {
         if (filters.sortBy === 'desconto') {
-          return (b.discountPercent || 0) - (a.discountPercent || 0);
+          return calculateDiscount(b.price, b.originalPrice) - calculateDiscount(a.price, a.originalPrice);
         }
         if (filters.sortBy === 'menor_preco') {
           return a.price - b.price;
