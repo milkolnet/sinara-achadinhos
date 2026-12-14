@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Product } from '../types';
-import { PLATFORMS_CONFIG, formatBRL } from '../utils/platformHelper';
+import { PLATFORMS_CONFIG, formatBRL, calculateDiscount } from '../utils/platformHelper';
 
 interface ShareModalProps {
   product: Product | null;
@@ -32,12 +32,13 @@ export const ShareModal: React.FC<ShareModalProps> = ({
   const [showQr, setShowQr] = useState(false);
 
   const platform = PLATFORMS_CONFIG[product.platform] || PLATFORMS_CONFIG.other;
+  const discount = calculateDiscount(product.price, product.originalPrice);
 
   // Custom pre-formatted Brazilian WhatsApp copy
   const shareMessage = `✨ *Olha esse achadinho que a Sinara postou!* ✨\n\n` +
     `🛒 *${product.title}*\n` +
     `💰 *De:* ~${formatBRL(product.originalPrice)}~ *Por:* ${formatBRL(product.price)}` +
-    (product.discountPercent ? ` (${product.discountPercent}% OFF!)` : '') + `\n` +
+    (discount > 0 ? ` (${discount}% OFF!)` : '') + `\n` +
     (product.couponCode ? `🏷️ *Cupom:* ${product.couponCode} (${product.couponDiscount || 'Desconto extra'})\n` : '') +
     (product.sinaraReview ? `💖 *Dica da Sinara:* "${product.sinaraReview}"\n` : '') +
     `\n👉 *Garante aqui antes que acabe:* ${product.affiliateUrl}`;
