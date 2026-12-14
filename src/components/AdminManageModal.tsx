@@ -24,7 +24,6 @@ import {
   CATEGORIES_CONFIG,
   BADGES_CONFIG,
   detectPlatformFromUrl,
-  calculateDiscount,
   formatBRL,
 } from '../utils/platformHelper';
 
@@ -142,8 +141,6 @@ export const AdminManageModal: React.FC<AdminManageModalProps> = ({
       return;
     }
 
-    const discount = calculateDiscount(numPrice, numOriginal);
-
     const productPayload: Product = {
       id: editingProduct ? editingProduct.id : `prod-${Date.now()}`,
       title: title.trim(),
@@ -151,7 +148,6 @@ export const AdminManageModal: React.FC<AdminManageModalProps> = ({
       sinaraReview: sinaraReview.trim() || undefined,
       price: numPrice,
       originalPrice: numOriginal,
-      discountPercent: discount,
       affiliateUrl: affiliateUrl.trim(),
       imageUrl: imageUrl.trim() || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80',
       platform,
@@ -163,10 +159,10 @@ export const AdminManageModal: React.FC<AdminManageModalProps> = ({
       likesCount: editingProduct ? editingProduct.likesCount : Math.floor(Math.random() * 200) + 50,
       clicksCount: editingProduct ? editingProduct.clicksCount : 0,
       isFeatured,
-      isVerified: true,
+      isVerified: editingProduct ? editingProduct.isVerified : undefined,
       createdAt: editingProduct ? editingProduct.createdAt : new Date().toISOString(),
-      rating: editingProduct ? editingProduct.rating : 4.9,
-      reviewCount: editingProduct ? editingProduct.reviewCount : Math.floor(Math.random() * 300) + 50,
+      rating: editingProduct ? editingProduct.rating : undefined,
+      reviewCount: editingProduct ? editingProduct.reviewCount : undefined,
     };
 
     if (editingProduct) {

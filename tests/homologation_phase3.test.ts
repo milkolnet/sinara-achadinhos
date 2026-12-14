@@ -154,6 +154,55 @@ async function runHomologationTests() {
     assert.ok(result.message?.includes('produtos associados'));
   });
 
+  await test('createProduct ignora discountPercent divergente e grava o calculado', async () => {
+    const created = await dbService.createProduct({
+      title: 'Produto Desconto Divergente',
+      description: 'Teste de desconto fonte única',
+      price: 50,
+      originalPrice: 100,
+      discountPercent: 99,
+      affiliateUrl: 'https://shopee.com.br/teste-desconto',
+      imageUrl: 'https://example.com/teste-desconto.jpg',
+      platform: 'shopee',
+      category: 'casa',
+      badges: [],
+      likesCount: 0,
+      clicksCount: 0,
+    } as any);
+    try {
+      assert.strictEqual(created.discountPercent, 50, 'Desconto gravado deve ser o calculado de price/originalPrice');
+      const fetched = await dbService.getProductById(created.id);
+      assert.strictEqual(fetched?.discountPercent, 50);
+    } finally {
+      await dbService.deleteProduct(created.id);
+    }
+  });
+
+  await test('updateProduct recalcula desconto ao editar só o preço', async () => {
+    const created = await dbService.createProduct({
+      title: 'Produto Edição de Preço',
+      description: 'Teste de recálculo de desconto',
+      price: 50,
+      originalPrice: 100,
+      affiliateUrl: 'https://shopee.com.br/teste-edicao-preco',
+      imageUrl: 'https://example.com/teste-edicao-preco.jpg',
+      platform: 'shopee',
+      category: 'casa',
+      badges: [],
+      likesCount: 0,
+      clicksCount: 0,
+    } as any);
+    try {
+      assert.strictEqual(created.discountPercent, 50);
+      const updated = await dbService.updateProduct(created.id, { price: 25 });
+      assert.strictEqual(updated?.discountPercent, 75, 'Editar só o preço deve atualizar o desconto');
+      const fetched = await dbService.getProductById(created.id);
+      assert.strictEqual(fetched?.discountPercent, 75);
+    } finally {
+      await dbService.deleteProduct(created.id);
+    }
+  });
+
   // 5. CLICK TRACKING & TELEMETRY (Requirements 13 & 14)
   await test('Rastreamento de clique incrementa clicksCount e registra evento com IP anonimizado', async () => {
     const products = await dbService.getProducts({ activeOnly: true });

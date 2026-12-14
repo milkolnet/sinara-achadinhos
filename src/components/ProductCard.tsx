@@ -18,6 +18,7 @@ import {
   PLATFORMS_CONFIG,
   BADGES_CONFIG,
   formatBRL,
+  calculateDiscount,
 } from '../utils/platformHelper';
 
 interface ProductCardProps {
@@ -40,6 +41,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onCopyCouponSuccess,
 }) => {
   const [copiedCoupon, setCopiedCoupon] = useState(false);
+  const discount = calculateDiscount(product.price, product.originalPrice);
   const [isHovered, setIsHovered] = useState(false);
   const [imgSrc, setImgSrc] = useState(product.imageUrl);
   const platform = PLATFORMS_CONFIG[product.platform] || PLATFORMS_CONFIG.other;
@@ -94,9 +96,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           </span>
 
           {/* Discount Pill */}
-          {product.discountPercent && product.discountPercent > 0 ? (
+          {discount > 0 ? (
             <span className="px-3 py-1 rounded-xl text-[11px] font-black bg-[#FF3B7F] text-white shadow-sm">
-              -{product.discountPercent}% OFF
+              -{discount}% OFF
             </span>
           ) : null}
         </div>

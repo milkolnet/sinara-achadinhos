@@ -11,7 +11,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { Product } from '../types';
-import { PLATFORMS_CONFIG, formatBRL } from '../utils/platformHelper';
+import { PLATFORMS_CONFIG, formatBRL, calculateDiscount } from '../utils/platformHelper';
 
 interface HeroSectionProps {
   featuredProduct?: Product;
@@ -31,6 +31,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const featuredPlatform = featuredProduct
     ? PLATFORMS_CONFIG[featuredProduct.platform]
     : null;
+  const featuredDiscount = featuredProduct ? calculateDiscount(featuredProduct.price, featuredProduct.originalPrice) : 0;
 
   return (
     <section className="relative px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
@@ -160,9 +161,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
 
                     {/* Discount badge */}
-                    {featuredProduct.discountPercent && (
+                    {featuredDiscount > 0 && (
                       <div className="absolute top-3 left-3 bg-[#FF3B7F] text-white font-black text-xs sm:text-sm px-2.5 py-1 rounded-xl shadow-md">
-                        -{featuredProduct.discountPercent}% OFF
+                        -{featuredDiscount}% OFF
                       </div>
                     )}
 

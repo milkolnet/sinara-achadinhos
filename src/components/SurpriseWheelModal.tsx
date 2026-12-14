@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Product } from '../types';
-import { PLATFORMS_CONFIG, formatBRL } from '../utils/platformHelper';
+import { PLATFORMS_CONFIG, formatBRL, calculateDiscount } from '../utils/platformHelper';
 
 interface SurpriseWheelModalProps {
   products: Product[];
@@ -31,6 +31,7 @@ export const SurpriseWheelModal: React.FC<SurpriseWheelModalProps> = ({
   const [isSpinning, setIsSpinning] = useState(false);
   const [selectedMood, setSelectedMood] = useState<'all' | 'under50' | 'kitchen' | 'tech'>('all');
   const [currentResult, setCurrentResult] = useState<Product | null>(null);
+  const currentDiscount = currentResult ? calculateDiscount(currentResult.price, currentResult.originalPrice) : 0;
 
   const getFilteredPool = () => {
     switch (selectedMood) {
@@ -152,9 +153,9 @@ export const SurpriseWheelModal: React.FC<SurpriseWheelModalProps> = ({
                   alt={currentResult.title}
                   className="w-full h-full object-cover"
                 />
-                {currentResult.discountPercent && (
+                {currentDiscount > 0 && (
                   <span className="absolute top-1 left-1 bg-[#FF3B7F] text-white text-[10px] font-black px-2 py-0.5 rounded-lg">
-                    -{currentResult.discountPercent}%
+                    -{currentDiscount}%
                   </span>
                 )}
               </div>

@@ -23,6 +23,7 @@ import {
   BADGES_CONFIG,
   CATEGORIES_CONFIG,
   formatBRL,
+  calculateDiscount,
 } from '../utils/platformHelper';
 
 interface ProductModalProps {
@@ -49,6 +50,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   const [selectedImage, setSelectedImage] = useState(product.imageUrl);
   const [copiedCoupon, setCopiedCoupon] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const discount = calculateDiscount(product.price, product.originalPrice);
 
   const platform = PLATFORMS_CONFIG[product.platform] || PLATFORMS_CONFIG.other;
   const category = CATEGORIES_CONFIG.find((c) => c.id === product.category);
@@ -131,9 +133,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                   onError={() => setSelectedImage('https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&w=800&q=80')}
                   className="w-full h-full object-cover object-center"
                 />
-                {product.discountPercent && (
+                {discount > 0 && (
                   <div className="absolute top-3 left-3 bg-[#FF3B7F] text-white font-black text-sm px-3 py-1 rounded-xl shadow-md">
-                    -{product.discountPercent}% OFF
+                    -{discount}% OFF
                   </div>
                 )}
               </div>
@@ -182,18 +184,24 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                 </h1>
 
                 {/* Rating review summary */}
-                <div className="flex items-center gap-3 text-xs text-slate-600 mb-4">
-                  <div className="flex items-center text-amber-500 font-bold">
-                    <Star className="w-4 h-4 fill-amber-400 mr-1" />
-                    <span>{product.rating || '4.9'}</span>
-                  </div>
-                  <span>•</span>
-                  <span>{product.reviewCount || 480} avaliações</span>
-                  <span>•</span>
-                  <span className="text-[#059669] font-bold flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Verificado
-                  </span>
-                </div>
+        {(product.rating || product.reviewCount) && (
+        <div className="flex items-center gap-3 text-xs text-slate-600 mb-4">
+                  {product.rating && (
+          <div className="flex items-center text-amber-500 font-bold">
+            <Star className="w-4 h-4 fill-amber-400 mr-1" />
+            <span>{product.rating.toFixed(1)}</span>
+          </div>
+          )}
+                  {product.reviewCount && (
+          <span>{product.reviewCount} avaliações</span>
+          )}
+          {product.isVerified && (
+          <span className="text-[#059669] font-bold flex items-center gap-1">
+            <CheckCircle2 className="w-3.5 h-3.5" /> Verificado
+          </span>
+          )}
+        </div>
+        )}
 
                 {/* Pricing block */}
                 <div className="p-4 rounded-2xl bg-[#FFF8FA] border-2 border-[#FFE4E6] space-y-1 mb-4">

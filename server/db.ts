@@ -13,7 +13,7 @@ import {
   AdminUser,
 } from '../src/types';
 import { INITIAL_PRODUCTS, INITIAL_COUPONS } from '../src/data/initialData';
-import { CATEGORIES_CONFIG, PLATFORMS_CONFIG } from '../src/utils/platformHelper';
+import { CATEGORIES_CONFIG, PLATFORMS_CONFIG, calculateDiscount } from '../src/utils/platformHelper';
 import { hashClientIp } from './security';
 
 export interface DatabaseSchema {
@@ -41,7 +41,7 @@ function mapPrismaProductToFrontend(p: any): Product {
     sinaraReview: p.sinaraReview || undefined,
     price: p.price,
     originalPrice: p.originalPrice,
-    discountPercent: p.discountPercent,
+    discountPercent: calculateDiscount(p.price, p.originalPrice),
     originalUrl: p.originalUrl || undefined,
     resolvedUrl: p.resolvedUrl || undefined,
     affiliateUrl: p.affiliateUrl,
@@ -346,7 +346,7 @@ class DatabaseService {
               sinaraReview: prod.sinaraReview || null,
               price: prod.price,
               originalPrice: prod.originalPrice,
-              discountPercent: prod.discountPercent,
+              discountPercent: calculateDiscount(prod.price, prod.originalPrice),
               originalUrl: prod.originalUrl || prod.affiliateUrl,
               resolvedUrl: prod.resolvedUrl || prod.affiliateUrl,
               affiliateUrl: prod.affiliateUrl,
@@ -518,7 +518,7 @@ class DatabaseService {
           (p.sinaraReview && p.sinaraReview.toLowerCase().includes(q))
       );
     }
-    return result;
+    return result.map((prod) => ({ ...prod, discountPercent: calculateDiscount(prod.price, prod.originalPrice) }));
   }
 
   public async getProductById(id: string): Promise<Product | undefined> {
@@ -526,7 +526,8 @@ class DatabaseService {
       const row = await this.prisma.product.findUnique({ where: { id } });
       return row ? mapPrismaProductToFrontend(row) : undefined;
     }
-    return this.db.products.find((p) => p.id === id);
+    const found = this.db.products.find((p) => p.id === id);
+    return found ? { ...found, discountPercent: calculateDiscount(found.price, found.originalPrice) } : undefined;
   }
 
   public async createProduct(data: Partial<Product>): Promise<Product> {
@@ -539,12 +540,7 @@ class DatabaseService {
 
     const price = Number(data.price) || 0;
     const originalPrice = Number(data.originalPrice) || price;
-    const discountPercent =
-      data.discountPercent !== undefined && data.discountPercent >= 0
-        ? Number(data.discountPercent)
-        : originalPrice > price && originalPrice > 0
-        ? Math.round(((originalPrice - price) / originalPrice) * 100)
-        : 0;
+    const discountPercent = calculateDiscount(price, originalPrice);
 
     const title = data.title?.trim() || 'Novo Achadinho';
     const slug = (data.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 70);
@@ -643,7 +639,9 @@ class DatabaseService {
       if (data.sinaraReview !== undefined) updateData.sinaraReview = data.sinaraReview ? data.sinaraReview.trim() : null;
       if (data.price !== undefined) updateData.price = Number(data.price);
       if (data.originalPrice !== undefined) updateData.originalPrice = Number(data.originalPrice);
-      if (data.discountPercent !== undefined) updateData.discountPercent = Number(data.discountPercent);
+      const mergedPrice = data.price !== undefined ? Number(data.price) : Number(existing.price);
+    const mergedOriginalPrice = data.originalPrice !== undefined ? Number(data.originalPrice) : Number(existing.originalPrice);
+    updateData.discountPercent = calculateDiscount(mergedPrice, mergedOriginalPrice);
       if (data.affiliateUrl !== undefined) updateData.affiliateUrl = data.affiliateUrl.trim();
       if (data.imageUrl !== undefined) updateData.imageUrl = data.imageUrl;
       if (data.galleryImages !== undefined) updateData.galleryImages = data.galleryImages;
@@ -676,11 +674,14 @@ class DatabaseService {
 
     const current = this.db.products[index];
     const affiliateUrl = data.affiliateUrl !== undefined ? data.affiliateUrl.trim() : current.affiliateUrl;
+    const mergedPrice = data.price !== undefined ? Number(data.price) : current.price;
+    const mergedOriginalPrice = data.originalPrice !== undefined ? Number(data.originalPrice) : current.originalPrice;
 
     const updated: Product = {
       ...current,
       ...data,
       affiliateUrl,
+      discountPercent: calculateDiscount(mergedPrice, mergedOriginalPrice),
       updatedAt: new Date().toISOString(),
     };
 
