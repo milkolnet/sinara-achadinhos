@@ -15,6 +15,7 @@ import { PLATFORMS_CONFIG, formatBRL, calculateDiscount } from '../utils/platfor
 
 interface HeroSectionProps {
   featuredProduct?: Product;
+  maxDiscount?: number;
   onSelectProduct: (p: Product) => void;
   onOpenSurprise: () => void;
   onOpenCoupons: () => void;
@@ -23,6 +24,7 @@ interface HeroSectionProps {
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   featuredProduct,
+  maxDiscount = 0,
   onSelectProduct,
   onOpenSurprise,
   onOpenCoupons,
@@ -55,7 +57,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             {/* Main Catchy Headline */}
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white font-['Outfit'] leading-[1.12] mb-4">
-              OS MELHORES ACHADINHOS DA INTERNET COM ATÉ 75% OFF!
+              OS MELHORES ACHADINHOS DA INTERNET{maxDiscount > 0 ? ` COM ATÉ ${maxDiscount}% OFF!` : ' COM PREÇO CONFERIDO!'}
             </h2>
 
             {/* Conversational Bio */}
@@ -110,7 +112,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   <TrendingDown className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="text-xs font-black text-white">Até 75% OFF</div>
+                  <div className="text-xs font-black text-white">{maxDiscount > 0 ? `Até ${maxDiscount}% OFF` : 'Preço Conferido'}</div>
                   <div className="text-[10px] text-white/80 font-medium">Menor Preço</div>
                 </div>
               </div>
