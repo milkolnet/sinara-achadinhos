@@ -125,7 +125,7 @@ export default function App() {
     } catch (e) {
       console.error(e);
     }
-    return ['prod-1', 'prod-3'];
+    return [];
   });
 
   // Filters state
@@ -300,6 +300,14 @@ export default function App() {
     return products.filter((p) => favoritesIds.includes(p.id));
   }, [products, favoritesIds]);
 
+  // Maior desconto real da vitrine (calculado dos preços, nunca fixo no código)
+  const maxDiscount = useMemo(() => {
+    return products.reduce(
+      (max, p) => Math.max(max, calculateDiscount(p.price, p.originalPrice)),
+      0
+    );
+  }, [products]);
+
   // If currently in Admin view, render the dedicated Admin Portal
   if (currentView === 'admin') {
     return <AdminPortal onBackToStore={() => navigateTo('store')} />;
@@ -322,6 +330,7 @@ export default function App() {
       {/* Hero with Sinara Identity and Highlight */}
       <HeroSection
         featuredProduct={featuredProduct}
+        maxDiscount={maxDiscount}
         onSelectProduct={(p) => setSelectedProduct(p)}
         onOpenSurprise={() => setIsSurpriseOpen(true)}
         onOpenCoupons={() => setIsCouponsOpen(true)}
