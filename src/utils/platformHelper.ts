@@ -221,6 +221,6 @@ export function calculateDiscount(price: number | undefined | null, originalPric
   const p = Number(price);
   const orig = Number(originalPrice);
   if (isNaN(p) || isNaN(orig) || orig <= 0 || p <= 0 || orig <= p) return 0;
-  const discount = Math.round(((orig - p) / orig) * 100);
+  const discount = Math.floor(((orig - p) / orig) * 100);
   return discount > 0 ? discount : 0;
 }
